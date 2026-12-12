@@ -116,6 +116,18 @@ def check(line, scores):
     for _, candidate, _ in CANDIDATES:
         assert 1 <= len(candidate) <= 199
         assert candidate.strip()
+    # The sheet tie must stay broken by the duel evidence: the
+    # winner's duel vector beats the runner-up's at the first
+    # differing criterion (C1, the highest-ordered one), which is
+    # what the judges' lexicographic brief rewards.
+    winner_duel = DUEL_SCORES[WINNER_FAMILY]
+    for family, duel in DUEL_SCORES.items():
+        if family == WINNER_FAMILY:
+            continue
+        first_diff = next(
+            w - r for w, r in zip(winner_duel, duel) if w != r
+        )
+        assert first_diff > 0, (family, winner_duel, duel)
 
 
 def main():
