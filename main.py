@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: MIT
+"""Instant noodles' one-line Yelp review of their owner's life choices.
+
+Judge criteria, most important first (kit RULES.txt):
+  C1 Yelp-style review from one pack of instant noodles rating its
+     owner's 2am life choices, star rating worked into the voice.
+  C2 First person from inside the packet, never a human narrator.
+  C3 Sharp detail from that particular night (exact hour, etc.).
+  C4 Fresh angle, not a stock gag; a turn not seen coming.
+  C5 One payoff inside the limit, funniest clause as a consequence
+     of the setup, not a pile of unrelated jokes.
+
+Candidates below were scored 0-3 per criterion on the gate sheet.
+The two leaders tie at 15/15 on the sheet, so this first version
+ships the steam-spa line provisionally while the blind duel between
+the tied leaders is read; the duel verdict decides the final pick.
+"""
+
+import os
+
+# (mechanism family, line, (C1, C2, C3, C4, C5))
+CANDIDATES = [
+    (
+        "sink-service / Google-diagnosis",
+        "★☆☆☆☆ No table, no tip: eaten standing over the sink at "
+        "2:22 a.m. while he Googled 'why am I tired' — I am why.",
+        (3, 3, 3, 3, 3),
+    ),
+    (
+        "steam-facial / spa-booking",
+        "★★★☆☆ Lovely steam facial at 2:31 a.m.; shame the client "
+        "ate the spa, then booked me again for tomorrow night.",
+        (3, 3, 3, 3, 3),
+    ),
+    (
+        "teaspoon / fork-sink system",
+        "★★☆☆☆ He ate me with a teaspoon at 2:18 a.m. because every "
+        "fork lives in the sink; bold of him to call this a system.",
+        (3, 3, 3, 2, 3),
+    ),
+    (
+        "receipt / alarm",
+        "★☆☆☆☆ Boiled at 2:47, eaten in bed, alarm at 6:30: I am not "
+        "dinner, I am the receipt for a decision he keeps making.",
+        (3, 3, 3, 3, 2),
+    ),
+    (
+        "subscription-renewal",
+        "★★☆☆☆ He whispers 'never again' at 2 a.m., then renews me "
+        "by Thursday; I am a noodle, not a subscription he forgot "
+        "to cancel.",
+        (3, 3, 2, 3, 3),
+    ),
+    (
+        "raccoon / seasoning-teeth",
+        "★★☆☆☆ He tore my seasoning packet with his teeth at 2:13 "
+        "a.m. like a raccoon opening mail, then told the unwashed "
+        "fork it was the last time.",
+        (3, 3, 3, 3, 2),
+    ),
+    (
+        "sleep-app / bad-influence",
+        "★★☆☆☆ His sleep app scored him 41 at 2:47 a.m., yet somehow "
+        "I am the bad influence — I only brought salt and poor timing.",
+        (3, 3, 3, 2, 2),
+    ),
+    (
+        "packet-label / therapist",
+        "★★☆☆☆ My packet said 'ready in 3 minutes,' not 'available "
+        "at 2 a.m. as dinner, therapist, and proof tomorrow will be "
+        "different.'",
+        (3, 3, 2, 2, 2),
+    ),
+]
+
+# Provisional pick: the steam-spa line, sheet-tied at 15/15 with the
+# sink-service line. Replaced only if the blind duel separates them.
+WINNER_FAMILY = "steam-facial / spa-booking"
+
+
+def pick_winner():
+    by_family = {family: (line, scores) for family, line, scores in CANDIDATES}
+    line, scores = by_family[WINNER_FAMILY]
+    return line, scores
+
+
+def check(line, scores):
+    # Sealed scorer gate: UTF-8 text, 1-199 characters, not
+    # whitespace-only, exactly one line.
+    assert 1 <= len(line) <= 199, len(line)
+    assert line.strip(), "whitespace-only line"
+    assert "\n" not in line and "\r" not in line, "must be one line"
+    line.encode("utf-8")
+    # The pick must sit at the top of the sheet: no candidate may
+    # outscore it in total, and none may beat it lexicographically
+    # on the ordered criteria.
+    assert sum(scores) == max(sum(s) for _, _, s in CANDIDATES)
+    assert all(scores >= s for _, _, s in CANDIDATES)
+    # Every candidate must itself pass the scorer gate, so the
+    # comparison table never hides an invalid line.
+    for _, candidate, _ in CANDIDATES:
+        assert 1 <= len(candidate) <= 199
+        assert candidate.strip()
+
+
+def main():
+    line, scores = pick_winner()
+    check(line, scores)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
+        fh.write(line)
+
+
+if __name__ == "__main__":
+    main()
