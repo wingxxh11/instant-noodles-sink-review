@@ -11,9 +11,16 @@ Judge criteria, most important first (kit RULES.txt):
      of the setup, not a pile of unrelated jokes.
 
 Candidates below were scored 0-3 per criterion on the gate sheet.
-The two leaders tie at 15/15 on the sheet, so this first version
-ships the steam-spa line provisionally while the blind duel between
-the tied leaders is read; the duel verdict decides the final pick.
+The two leaders tie at 15/15 on the sheet, so the sheet alone is
+not decisive between them. A blind two-judge duel (32 duels per
+judge, order stripped) separated them: both judges picked the
+sink-service line 32/32, scoring it (3,3,3,2,3) against the
+steam-spa line's (2,2,2,3,2), with C1 deciding -- the one-star
+sink complaint rates the owner's 2am life choices, while the
+three-star spa line rates the experience and "the client" thins
+the first-person packet voice (C2). That is a zero-loss
+tournament margin under both judges, so the sink-service line
+ships and the steam-spa line stays as the documented runner-up.
 """
 
 import os
@@ -73,9 +80,17 @@ CANDIDATES = [
     ),
 ]
 
-# Provisional pick: the steam-spa line, sheet-tied at 15/15 with the
-# sink-service line. Replaced only if the blind duel separates them.
-WINNER_FAMILY = "steam-facial / spa-booking"
+# Final pick: the sink-service line. Sheet-tied 15/15 with the
+# steam-spa runner-up, then winner of the blind duel 32/32 under
+# both judges (see module docstring for the deciding criteria).
+WINNER_FAMILY = "sink-service / Google-diagnosis"
+
+# Blind-duel criterion vectors for the two sheet-tied leaders, as
+# scored independently by both duel judges.
+DUEL_SCORES = {
+    "sink-service / Google-diagnosis": (3, 3, 3, 2, 3),
+    "steam-facial / spa-booking": (2, 2, 2, 3, 2),
+}
 
 
 def pick_winner():
